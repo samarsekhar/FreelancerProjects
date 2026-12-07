@@ -1,0 +1,1897 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GRAPHITE — Every Great Idea Starts With a Pencil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@200;300;400&family=Space+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #020812;
+        --neon: #00d4ff;
+        --neon2: #7b5fff;
+        --neon-dim: #004d6e;
+        --gold: #c9a84c;
+        --silver: #8da8c4;
+        --white: #e8f0f8;
+        --blue-light: #1a4a8a;
+        --font-serif: "Cormorant Garamond", serif;
+        --font-sans: "DM Sans", sans-serif;
+        --font-mono: "Space Mono", monospace;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+      body {
+        background: var(--bg);
+        color: var(--white);
+        font-family: var(--font-sans);
+        overflow-x: hidden;
+        cursor: none;
+      }
+      #cursor {
+        position: fixed;
+        width: 8px;
+        height: 8px;
+        background: var(--neon);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.3s,
+          height 0.3s;
+        mix-blend-mode: screen;
+      }
+      #cursor-ring {
+        position: fixed;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(0, 212, 255, 0.35);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.25s,
+          height 0.25s;
+      }
+      #three-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+      }
+      #particle-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      #trail-canvas {
+        display: none;
+      }
+      #mouse-glow {
+        position: fixed;
+        width: 700px;
+        height: 700px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        background: radial-gradient(
+          circle,
+          rgba(0, 80, 180, 0.06) 0%,
+          transparent 70%
+        );
+        transform: translate(-50%, -50%);
+        transition:
+          left 0.4s ease,
+          top 0.4s ease;
+      }
+      #progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 2px;
+        background: linear-gradient(
+          to right,
+          var(--neon-dim),
+          var(--neon),
+          var(--neon2)
+        );
+        z-index: 200;
+        width: 0%;
+        box-shadow: 0 0 10px var(--neon);
+      }
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 2rem 4rem;
+        background: linear-gradient(
+          to bottom,
+          rgba(2, 8, 18, 0.92),
+          transparent
+        );
+      }
+      .nav-logo {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.35em;
+        color: var(--neon);
+        text-transform: uppercase;
+      }
+      .nav-links {
+        display: flex;
+        gap: 3rem;
+        list-style: none;
+      }
+      .nav-links a {
+        font-size: 0.65rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--silver);
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+      .nav-links a:hover {
+        color: var(--neon);
+      }
+      section {
+        position: relative;
+        z-index: 2;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+      }
+      #hero {
+        background: radial-gradient(
+          ellipse at 50% 55%,
+          #061530 0%,
+          #020812 65%
+        );
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        padding: 0 2rem;
+      }
+      .hero-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.45em;
+        text-transform: uppercase;
+        color: var(--neon);
+        margin-bottom: 2rem;
+        opacity: 0;
+      }
+      .hero-title {
+        font-family: var(--font-serif);
+        font-size: clamp(2.8rem, 7.5vw, 8rem);
+        font-weight: 300;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: var(--white);
+        max-width: 920px;
+        margin: 0 auto 2rem;
+        opacity: 0;
+      }
+      .hero-title em {
+        font-style: italic;
+        color: var(--neon);
+      }
+      .hero-title .gold {
+        color: var(--gold);
+      }
+      .hero-sub {
+        font-size: clamp(0.85rem, 1.4vw, 1rem);
+        font-weight: 200;
+        color: var(--silver);
+        letter-spacing: 0.06em;
+        max-width: 460px;
+        margin: 0 auto 3.5rem;
+        line-height: 1.9;
+        opacity: 0;
+      }
+      .cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 1rem 2.6rem;
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        color: var(--neon);
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+        cursor: none;
+        opacity: 0;
+        transition:
+          color 0.4s,
+          border-color 0.4s;
+      }
+      .cta-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--neon);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+        z-index: -1;
+      }
+      .cta-btn:hover {
+        color: #020812;
+        border-color: var(--neon);
+      }
+      .cta-btn:hover::before {
+        transform: scaleX(1);
+      }
+      .scroll-hint {
+        position: absolute;
+        bottom: 3rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        opacity: 0;
+      }
+      .scroll-hint span {
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--silver);
+      }
+      .scroll-line {
+        width: 1px;
+        height: 60px;
+        background: linear-gradient(to bottom, var(--neon), transparent);
+        animation: scrollPulse 2s ease-in-out infinite;
+      }
+      @keyframes scrollPulse {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      .scroll-spacer {
+        height: 200vh;
+        position: relative;
+        z-index: 2;
+      }
+      #creativity {
+        background: radial-gradient(
+          ellipse at 15% 50%,
+          #051a2e 0%,
+          #020812 60%
+        );
+        padding: 8rem 4rem;
+        gap: 6rem;
+        flex-wrap: wrap;
+      }
+      .section-content {
+        flex: 1;
+        min-width: 280px;
+        max-width: 520px;
+      }
+      .section-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: var(--neon);
+        margin-bottom: 1.5rem;
+        opacity: 0;
+      }
+      .section-title {
+        font-family: var(--font-serif);
+        font-size: clamp(2.2rem, 4.5vw, 4.8rem);
+        font-weight: 300;
+        line-height: 1.1;
+        color: var(--white);
+        margin-bottom: 1.5rem;
+        opacity: 0;
+      }
+      .section-title em {
+        font-style: italic;
+        color: var(--neon);
+      }
+      .section-body {
+        font-size: 0.9rem;
+        font-weight: 200;
+        color: var(--silver);
+        line-height: 2;
+        margin-bottom: 2.5rem;
+        opacity: 0;
+      }
+      .sketch-container {
+        width: 100%;
+        margin-bottom: 2.5rem;
+        height: 70px;
+      }
+      .sketch-svg {
+        width: 100%;
+        height: 70px;
+      }
+      .sketch-path {
+        fill: none;
+        stroke: var(--neon);
+        stroke-width: 1.5;
+        stroke-dasharray: 650;
+        stroke-dashoffset: 650;
+        filter: drop-shadow(0 0 6px var(--neon));
+      }
+      .glass-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        opacity: 0;
+      }
+      .glass-card {
+        background: rgba(0, 100, 200, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.08);
+        border-radius: 12px;
+        padding: 1.4rem;
+        backdrop-filter: blur(12px);
+        transition:
+          background 0.3s,
+          border-color 0.3s;
+      }
+      .glass-card:hover {
+        background: rgba(0, 100, 200, 0.1);
+        border-color: rgba(0, 212, 255, 0.25);
+      }
+      .card-icon {
+        font-size: 1.3rem;
+        margin-bottom: 0.7rem;
+        color: var(--neon);
+      }
+      .card-title {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--neon);
+        margin-bottom: 0.5rem;
+      }
+      .card-text {
+        font-size: 0.78rem;
+        color: var(--silver);
+        line-height: 1.75;
+        font-weight: 200;
+      }
+      .section-num {
+        position: absolute;
+        right: 3rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--font-mono);
+        font-size: 7rem;
+        color: rgba(0, 212, 255, 0.025);
+        pointer-events: none;
+        user-select: none;
+      }
+      #innovation {
+        background: radial-gradient(
+          ellipse at 80% 30%,
+          #0d0a28 0%,
+          #020812 60%
+        );
+        padding: 8rem 4rem;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .innovation-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: var(--neon2);
+        margin-bottom: 1.5rem;
+        opacity: 0;
+      }
+      .innovation-title {
+        font-family: var(--font-serif);
+        font-size: clamp(2.8rem, 5.5vw, 6.5rem);
+        font-weight: 300;
+        line-height: 1.05;
+        color: var(--white);
+        max-width: 800px;
+        margin-bottom: 1.5rem;
+        opacity: 0;
+      }
+      .innovation-title em {
+        font-style: italic;
+        color: var(--neon2);
+      }
+      .innovation-sub {
+        font-size: 0.95rem;
+        font-weight: 200;
+        color: var(--silver);
+        max-width: 480px;
+        margin-bottom: 5rem;
+        line-height: 1.9;
+        opacity: 0;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3rem;
+        width: 100%;
+        max-width: 800px;
+      }
+      .stat-item {
+        text-align: center;
+        opacity: 0;
+      }
+      .stat-number {
+        font-family: var(--font-serif);
+        font-size: clamp(2.8rem, 4.5vw, 5rem);
+        font-weight: 300;
+        color: var(--neon);
+        line-height: 1;
+        display: block;
+      }
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 0.6rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--silver);
+        margin-top: 0.75rem;
+        display: block;
+      }
+      .geo-shapes {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .geo {
+        position: absolute;
+        border: 1px solid rgba(0, 212, 255, 0.05);
+        border-radius: 50%;
+      }
+      .geo-1 {
+        width: 700px;
+        height: 700px;
+        top: -150px;
+        right: -250px;
+        animation: geoSpin 35s linear infinite;
+      }
+      .geo-2 {
+        width: 350px;
+        height: 350px;
+        bottom: 50px;
+        left: -100px;
+        animation: geoSpin 22s linear infinite reverse;
+      }
+      .geo-3 {
+        width: 160px;
+        height: 160px;
+        top: 25%;
+        left: 18%;
+        animation: geoSpin 14s linear infinite;
+        border-radius: 28%;
+      }
+      @keyframes geoSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      #final {
+        background: radial-gradient(
+          ellipse at 50% 55%,
+          #070e20 0%,
+          #020812 65%
+        );
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 8rem 2rem;
+        justify-content: center;
+      }
+      .final-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.5em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 2rem;
+        opacity: 0;
+      }
+      .final-title {
+        font-family: var(--font-serif);
+        font-size: clamp(3.5rem, 9vw, 11rem);
+        font-weight: 300;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        color: var(--white);
+        margin-bottom: 2rem;
+        opacity: 0;
+      }
+      .final-title em {
+        font-style: italic;
+        color: var(--gold);
+      }
+      .final-sub {
+        font-size: 0.95rem;
+        font-weight: 200;
+        color: var(--silver);
+        max-width: 420px;
+        line-height: 1.9;
+        margin-bottom: 4rem;
+        opacity: 0;
+      }
+      .final-cta-group {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        opacity: 0;
+      }
+      .cta-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1.1rem 3rem;
+        background: linear-gradient(135deg, var(--blue-light), var(--neon-dim));
+        border: 1px solid var(--neon);
+        color: var(--neon);
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: none;
+        transition: all 0.3s;
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+      }
+      .cta-primary:hover {
+        background: linear-gradient(135deg, var(--neon), #0090bb);
+        color: #020812;
+        box-shadow: 0 0 40px rgba(0, 212, 255, 0.3);
+        transform: translateY(-2px);
+      }
+      .cta-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1.1rem 2.5rem;
+        border: 1px solid rgba(201, 168, 76, 0.3);
+        color: var(--gold);
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: none;
+        transition:
+          border-color 0.3s,
+          color 0.3s;
+      }
+      .cta-secondary:hover {
+        border-color: var(--gold);
+        box-shadow: 0 0 20px rgba(201, 168, 76, 0.15);
+      }
+      .social-row {
+        display: flex;
+        gap: 2.5rem;
+        margin-top: 4rem;
+        opacity: 0;
+      }
+      .social-link {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--silver);
+        text-decoration: none;
+        cursor: none;
+        border-bottom: 1px solid transparent;
+        transition:
+          color 0.3s,
+          border-color 0.3s;
+      }
+      .social-link:hover {
+        color: var(--neon);
+        border-color: var(--neon);
+      }
+      .section-divider {
+        position: absolute;
+        top: 0;
+        left: 10%;
+        right: 10%;
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          rgba(0, 212, 255, 0.1),
+          transparent
+        );
+      }
+      footer {
+        position: relative;
+        z-index: 2;
+        background: #010609;
+        padding: 2.5rem 4rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(0, 212, 255, 0.06);
+      }
+      .footer-copy {
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.2em;
+        color: rgba(255, 255, 255, 0.18);
+        text-transform: uppercase;
+      }
+      @media (max-width: 900px) {
+        nav {
+          padding: 1.5rem 2rem;
+        }
+        .nav-links {
+          display: none;
+        }
+        #creativity {
+          padding: 6rem 2rem;
+          gap: 3rem;
+        }
+        .glass-cards {
+          grid-template-columns: 1fr;
+        }
+        .stats-grid {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+        }
+        footer {
+          flex-direction: column;
+          gap: 1rem;
+          text-align: center;
+        }
+        .section-num {
+          display: none;
+        }
+        .social-row {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress-bar"></div>
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+    <div id="mouse-glow"></div>
+    <canvas id="particle-canvas"></canvas>
+    <canvas id="three-canvas"></canvas>
+    <canvas id="trail-canvas"></canvas>
+    <nav>
+      <div class="nav-logo">Graphite ✦</div>
+      <ul class="nav-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#creativity">Creativity</a></li>
+        <li><a href="#innovation">Innovation</a></li>
+        <li><a href="#final">Showcase</a></li>
+      </ul>
+    </nav>
+    <section id="hero">
+      <div class="hero-eyebrow">Est. 2026 — Graphite Studio</div>
+      <h1 class="hero-title">
+        Every Great <em>Idea</em><br />Starts With a
+        <span class="gold">Pencil</span>
+      </h1>
+      <p class="hero-sub">
+        Transform imagination into reality through creativity and design. Where
+        analog craft meets digital precision.
+      </p>
+      <a href="#creativity" class="cta-btn"
+        >Explore the Journey <span>&#8594;</span></a
+      >
+      <div class="scroll-hint">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+    <div class="scroll-spacer" id="spacer-1"></div>
+    <section id="creativity">
+      <div class="section-divider"></div>
+      <div class="section-content">
+        <div class="section-eyebrow">Chapter 01 &#8212; Creativity</div>
+        <h2 class="section-title">Sketch Your<br /><em>Vision</em></h2>
+        <p class="section-body">
+          Every revolution begins with a single mark. The pencil is the original
+          interface between mind and matter &#8212; infinitely expressive,
+          endlessly revisable.
+        </p>
+        <div class="sketch-container">
+          <svg
+            class="sketch-svg"
+            viewBox="0 0 500 70"
+            preserveAspectRatio="none"
+          >
+            <path
+              class="sketch-path"
+              d="M0,35 C40,8 80,62 130,35 C180,8 220,62 270,35 C320,8 360,62 410,35 C450,18 480,42 500,35"
+            />
+          </svg>
+        </div>
+        <div class="glass-cards">
+          <div class="glass-card">
+            <div class="card-icon">&#9672;</div>
+            <div class="card-title">Flow State</div>
+            <div class="card-text">
+              Analog thinking that unlocks deep creative potential.
+            </div>
+          </div>
+          <div class="glass-card">
+            <div class="card-icon">&#9671;</div>
+            <div class="card-title">Precision</div>
+            <div class="card-text">
+              Every stroke controlled by intent, not algorithm.
+            </div>
+          </div>
+          <div class="glass-card">
+            <div class="card-icon">&#11041;</div>
+            <div class="card-title">Iteration</div>
+            <div class="card-text">
+              Erase, redraw, evolve &#8212; without limits or judgment.
+            </div>
+          </div>
+          <div class="glass-card">
+            <div class="card-icon">&#10022;</div>
+            <div class="card-title">Intuition</div>
+            <div class="card-text">
+              Let the hand speak what the mind cannot articulate.
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="section-num">01</span>
+    </section>
+    <div class="scroll-spacer" id="spacer-2"></div>
+    <section id="innovation">
+      <div class="section-divider"></div>
+      <div class="geo-shapes">
+        <div class="geo geo-1"></div>
+        <div class="geo geo-2"></div>
+        <div class="geo geo-3"></div>
+      </div>
+      <div class="innovation-eyebrow">Chapter 02 &#8212; Innovation</div>
+      <h2 class="innovation-title">From Sketch to<br /><em>Innovation</em></h2>
+      <p class="innovation-sub">
+        The tools evolve, the instinct remains. Where the pencil ends, the
+        stylus begins.
+      </p>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number" data-target="10000">0</span
+          ><span class="stat-label">Ideas Born Daily</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="99">0</span
+          ><span class="stat-label">Design Awards</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="1">0</span
+          ><span class="stat-label">Perfect Instrument</span>
+        </div>
+      </div>
+      <span class="section-num">02</span>
+    </section>
+    <div class="scroll-spacer" id="spacer-3"></div>
+    <section id="final">
+      <div class="section-divider"></div>
+      <div class="final-eyebrow">Finale &#8212; Create</div>
+      <h2 class="final-title">Create<br /><em>Without</em><br />Limits</h2>
+      <p class="final-sub">
+        The pencil is not a tool. It is an extension of consciousness &#8212;
+        the original interface between thought and reality.
+      </p>
+      <div class="final-cta-group">
+        <a href="#" class="cta-primary">Begin Creating &#10022;</a>
+        <a href="#" class="cta-secondary">View Portfolio &#8594;</a>
+      </div>
+      <div class="social-row">
+        <a href="#" class="social-link">Instagram</a
+        ><a href="#" class="social-link">Behance</a>
+        <a href="#" class="social-link">Dribbble</a
+        ><a href="#" class="social-link">Twitter</a>
+      </div>
+    </section>
+    <footer>
+      <div class="footer-copy">
+        &#169; 2026 Graphite Studio. All rights reserved.
+      </div>
+      <div class="footer-copy">Crafted with obsession.</div>
+    </footer>
+    <script>
+      // ─── CURSOR ───────────────────────────────────────────
+      const cursor = document.getElementById("cursor"),
+        cRing = document.getElementById("cursor-ring"),
+        mGlow = document.getElementById("mouse-glow");
+      let mx = innerWidth / 2,
+        my = innerHeight / 2;
+      document.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        cursor.style.left = mx + "px";
+        cursor.style.top = my + "px";
+        cRing.style.left = mx + "px";
+        cRing.style.top = my + "px";
+        mGlow.style.left = mx + "px";
+        mGlow.style.top = my + "px";
+      });
+      document.querySelectorAll("a").forEach((el) => {
+        el.addEventListener("mouseenter", () => {
+          cursor.style.width = "14px";
+          cursor.style.height = "14px";
+          cRing.style.width = "56px";
+          cRing.style.height = "56px";
+        });
+        el.addEventListener("mouseleave", () => {
+          cursor.style.width = "8px";
+          cursor.style.height = "8px";
+          cRing.style.width = "36px";
+          cRing.style.height = "36px";
+        });
+      });
+      window.addEventListener("scroll", () => {
+        document.getElementById("progress-bar").style.width =
+          (scrollY / (document.body.scrollHeight - innerHeight)) * 100 + "%";
+      });
+
+      // ─── PARTICLES ───────────────────────────────────────
+      const pC = document.getElementById("particle-canvas"),
+        pX = pC.getContext("2d");
+      function rP() {
+        pC.width = innerWidth;
+        pC.height = innerHeight;
+      }
+      rP();
+      addEventListener("resize", rP);
+      const pts = Array.from({ length: 150 }, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 0.8 + 0.2,
+        vx: (Math.random() - 0.5) * 0.1,
+        vy: (Math.random() - 0.5) * 0.1,
+        op: Math.random() * 0.35 + 0.07,
+        c:
+          Math.random() > 0.6
+            ? "0,212,255"
+            : Math.random() > 0.4
+              ? "80,120,255"
+              : "120,160,220",
+      }));
+      (function aP() {
+        pX.clearRect(0, 0, pC.width, pC.height);
+        pts.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = pC.width;
+          if (p.x > pC.width) p.x = 0;
+          if (p.y < 0) p.y = pC.height;
+          if (p.y > pC.height) p.y = 0;
+          pX.beginPath();
+          pX.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          pX.fillStyle = "rgba(" + p.c + "," + p.op + ")";
+          pX.fill();
+        });
+        requestAnimationFrame(aP);
+      })();
+
+      // ─── TRAIL CANVAS — disabled ──────────────────────────
+      const tC = document.getElementById("trail-canvas");
+      function drawTrail() {}
+
+      // ─── THREE.JS ────────────────────────────────────────
+      const renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById("three-canvas"),
+        antialias: true,
+        alpha: true,
+      });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.6;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        40,
+        innerWidth / innerHeight,
+        0.1,
+        100,
+      );
+      camera.position.set(0, 0, 10);
+
+      // ─── LIGHTING — photographic 5-point setup ────────────
+      const ambient = new THREE.HemisphereLight(0x1a2a4a, 0x000000, 0.6);
+      scene.add(ambient);
+
+      // Key light — warm sun from top-right
+      const key = new THREE.DirectionalLight(0xfff8e8, 5.5);
+      key.position.set(6, 9, 7);
+      key.castShadow = true;
+      key.shadow.mapSize.width = 2048;
+      key.shadow.mapSize.height = 2048;
+      scene.add(key);
+
+      // Rim light — cool blue backlight
+      const rim = new THREE.DirectionalLight(0x4080ff, 3.5);
+      rim.position.set(-7, -2, -6);
+      scene.add(rim);
+
+      // Fill light — soft cyan from left
+      const fill = new THREE.PointLight(0x00d4ff, 1.8, 30);
+      fill.position.set(-4, 5, 6);
+      scene.add(fill);
+
+      // Back accent — purple glow
+      const back = new THREE.PointLight(0x6030ff, 1.2, 20);
+      back.position.set(4, -5, -5);
+      scene.add(back);
+
+      // Mouse-follow light
+      const mLight = new THREE.PointLight(0x80ccff, 2, 22);
+      mLight.position.set(0, 0, 7);
+      scene.add(mLight);
+
+      // Tip point light — makes graphite tip glow
+      const tipLight = new THREE.PointLight(0x00d4ff, 0, 6);
+      scene.add(tipLight);
+
+      // ─── PENCIL GROUP ─────────────────────────────────────
+      const pg = new THREE.Group();
+
+      // ══════════════════════════════════════════════════════
+      //  DIMENSIONS (proportioned like a real No.2 pencil)
+      // ══════════════════════════════════════════════════════
+      const SIDES = 6; // true hexagonal cross-section
+      const BR = 0.215; // inscribed radius (flat-to-center)
+      const BL = 3.8; // body length
+      const CL = 1.05; // wood cone length — longer for realistic sharpening angle
+      const TL = 0.18; // graphite tip length — short stubby point
+      const FH = 0.32; // ferrule height
+      const FW = 0.008; // ferrule wall overlap beyond body
+      const EH = 0.38; // eraser height
+      const SEG = 6; // same as SIDES for hex prism
+
+      // ══════════════════════════════════════════════════════
+      //  TEXTURES
+      // ══════════════════════════════════════════════════════
+
+      // ── Body texture: bright yellow with stamped label ────
+      function makeBodyTexture() {
+        const W = 1024,
+          H = 2048,
+          cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const c = cv.getContext("2d");
+
+        // Base coat — rich cadmium yellow
+        c.fillStyle = "#f0c010";
+        c.fillRect(0, 0, W, H);
+
+        // Per-face shading: 6 vertical bands for hex faces
+        const fw = W / 6;
+        for (let f = 0; f < 6; f++) {
+          const x = f * fw;
+          // Alternate face brightness to simulate hex shading
+          const bright = f % 2 === 0 ? 1 : 0.82;
+          // Face gradient: lighter center, darker edges
+          const g = c.createLinearGradient(x, 0, x + fw, 0);
+          const b = bright;
+          g.addColorStop(0, `rgba(0,0,0,${0.22 * (1 - b) + 0.03})`);
+          g.addColorStop(0.18, `rgba(0,0,0,0)`);
+          g.addColorStop(0.5, `rgba(255,255,255,${0.07 * b})`);
+          g.addColorStop(0.82, `rgba(0,0,0,0)`);
+          g.addColorStop(1, `rgba(0,0,0,${0.22 * (1 - b) + 0.03})`);
+          c.fillStyle = g;
+          c.fillRect(x, 0, fw, H);
+
+          // Sharp edge seam between faces
+          c.fillStyle = "rgba(0,0,0,0.32)";
+          c.fillRect(x, 0, 2, H);
+          c.fillStyle = "rgba(255,200,0,0.18)";
+          c.fillRect(x + 2, 0, 2, H);
+        }
+
+        // Paint coat: slight texture noise
+        for (let i = 0; i < 3000; i++) {
+          const a = Math.random() * 0.012;
+          c.fillStyle = `rgba(180,120,0,${a})`;
+          c.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+        }
+
+        // ── Dark label band ──────────────────────────────────
+        const lTop = H * 0.42,
+          lBot = H * 0.58,
+          lH = lBot - lTop;
+        // Dark lacquer background
+        const lg = c.createLinearGradient(0, 0, W, 0);
+        lg.addColorStop(0, "#050301");
+        lg.addColorStop(0.12, "#1c1206");
+        lg.addColorStop(0.5, "#100a03");
+        lg.addColorStop(0.88, "#1c1206");
+        lg.addColorStop(1, "#050301");
+        c.fillStyle = lg;
+        c.fillRect(0, lTop, W, lH);
+
+        // Label top/bottom edge gloss lines
+        c.fillStyle = "rgba(255,180,0,0.55)";
+        c.fillRect(0, lTop, W, 2);
+        c.fillStyle = "rgba(255,180,0,0.55)";
+        c.fillRect(0, lBot - 2, W, 2);
+        c.fillStyle = "rgba(0,0,0,0.6)";
+        c.fillRect(0, lTop + 2, W, 2);
+        c.fillStyle = "rgba(0,0,0,0.6)";
+        c.fillRect(0, lBot - 4, W, 2);
+
+        // Brand text — centered on label
+        const ty = lTop + lH / 2;
+        c.save();
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+
+        // Main brand name
+        c.font = `bold 52px 'Arial Narrow', Arial, sans-serif`;
+        c.letterSpacing = "8px";
+        c.fillStyle = "rgba(220,165,20,0.92)";
+        c.fillText("GRAPHITE", W / 2, ty - 14);
+
+        // Sub-text
+        c.font = `400 28px 'Arial', sans-serif`;
+        c.fillStyle = "rgba(180,130,15,0.7)";
+        c.fillText("No.2  ·  HB  ·  STUDIO", W / 2, ty + 20);
+
+        // Registered mark
+        c.font = "22px Arial";
+        c.fillStyle = "rgba(180,130,15,0.55)";
+        c.fillText("®", W / 2 + 200, ty - 20);
+
+        c.restore();
+
+        // Subtle vignette at top and bottom of body
+        ["top", "bottom"].forEach((edge) => {
+          const vg = c.createLinearGradient(
+            0,
+            edge === "top" ? 0 : H,
+            0,
+            edge === "top" ? H * 0.06 : H * (1 - 0.06),
+          );
+          vg.addColorStop(0, "rgba(0,0,0,0.35)");
+          vg.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = vg;
+          c.fillRect(0, edge === "top" ? 0 : H * (1 - 0.06), W, H * 0.06);
+        });
+
+        const t = new THREE.CanvasTexture(cv);
+        t.wrapS = THREE.RepeatWrapping;
+        t.anisotropy = 16;
+        return t;
+      }
+
+      // ── Body normal map: baked hex edge normals ───────────
+      function makeBodyNormal() {
+        const W = 512,
+          H = 1024,
+          cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const c = cv.getContext("2d");
+        // Flat normal = (0.5, 0.5, 1) = rgb(128,128,255)
+        c.fillStyle = "rgb(128,128,255)";
+        c.fillRect(0, 0, W, H);
+        const fw = W / 6;
+        for (let f = 0; f < 6; f++) {
+          const x = f * fw;
+          // Edge bump — simulate rounded edge between faces
+          // Left edge of face: normal tilts left
+          const gl = c.createLinearGradient(x, 0, x + fw * 0.15, 0);
+          gl.addColorStop(0, "rgba(80,128,255,0.8)");
+          gl.addColorStop(1, "rgba(128,128,255,0)");
+          c.fillStyle = gl;
+          c.fillRect(x, 0, fw * 0.15, H);
+          // Right edge: normal tilts right
+          const gr = c.createLinearGradient(x + fw * 0.85, 0, x + fw, 0);
+          gr.addColorStop(0, "rgba(128,128,255,0)");
+          gr.addColorStop(1, "rgba(175,128,255,0.8)");
+          c.fillStyle = gr;
+          c.fillRect(x + fw * 0.85, 0, fw * 0.15, H);
+        }
+        return new THREE.CanvasTexture(cv);
+      }
+
+      // ── Wood texture for sharpened cone ──────────────────
+      function makeWoodTexture() {
+        const W = 512,
+          H = 512,
+          cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const c = cv.getContext("2d");
+
+        // Base wood color
+        const g = c.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0, "#5a2508");
+        g.addColorStop(0.1, "#a05022");
+        g.addColorStop(0.25, "#c87840");
+        g.addColorStop(0.5, "#d48848");
+        g.addColorStop(0.75, "#c07838");
+        g.addColorStop(0.9, "#a05022");
+        g.addColorStop(1, "#5a2508");
+        c.fillStyle = g;
+        c.fillRect(0, 0, W, H);
+
+        // Wood grain lines
+        for (let i = 0; i < 20; i++) {
+          const x = i * (W / 18) + Math.random() * 12 - 6;
+          c.strokeStyle = `rgba(60,25,5,${0.12 + Math.random() * 0.15})`;
+          c.lineWidth = 0.5 + Math.random() * 1.5;
+          c.beginPath();
+          let yp = 0;
+          c.moveTo(x + Math.random() * 4, 0);
+          while (yp < H) {
+            yp += 8 + Math.random() * 20;
+            c.lineTo(x + Math.sin(yp * 0.04) * 5 + Math.random() * 3, yp);
+          }
+          c.stroke();
+        }
+        // Slight yellow-pencil paint reveal at top
+        const yg = c.createLinearGradient(0, 0, 0, H * 0.15);
+        yg.addColorStop(0, "rgba(240,180,10,0.5)");
+        yg.addColorStop(1, "rgba(240,180,10,0)");
+        c.fillStyle = yg;
+        c.fillRect(0, 0, W, H * 0.15);
+
+        return new THREE.CanvasTexture(cv);
+      }
+
+      // ── Eraser texture ────────────────────────────────────
+      function makeEraserTexture() {
+        const W = 256,
+          H = 256,
+          cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const c = cv.getContext("2d");
+        const g = c.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0, "#a05060");
+        g.addColorStop(0.2, "#e090a0");
+        g.addColorStop(0.5, "#f0a8b8");
+        g.addColorStop(0.8, "#e090a0");
+        g.addColorStop(1, "#a05060");
+        c.fillStyle = g;
+        c.fillRect(0, 0, W, H);
+        // Rubber texture stipple
+        for (let i = 0; i < 600; i++) {
+          c.fillStyle = `rgba(255,255,255,${Math.random() * 0.06})`;
+          c.beginPath();
+          c.arc(
+            Math.random() * W,
+            Math.random() * H,
+            1 + Math.random() * 2,
+            0,
+            Math.PI * 2,
+          );
+          c.fill();
+        }
+        for (let i = 0; i < 200; i++) {
+          c.fillStyle = `rgba(0,0,0,${Math.random() * 0.04})`;
+          c.beginPath();
+          c.arc(
+            Math.random() * W,
+            Math.random() * H,
+            0.5 + Math.random() * 1.5,
+            0,
+            Math.PI * 2,
+          );
+          c.fill();
+        }
+        return new THREE.CanvasTexture(cv);
+      }
+
+      // ── Ferrule environment map (synthetic cube-like) ─────
+      function makeFerEnvMap() {
+        const size = 64,
+          cv = document.createElement("canvas");
+        cv.width = size;
+        cv.height = size;
+        const c = cv.getContext("2d");
+        // Simple gradient environment — bright top, dark bottom, colored sides
+        const g = c.createRadialGradient(
+          size / 2,
+          size / 3,
+          0,
+          size / 2,
+          size / 2,
+          size,
+        );
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.3, "#b0c8e8");
+        g.addColorStop(0.7, "#203060");
+        g.addColorStop(1, "#050812");
+        c.fillStyle = g;
+        c.fillRect(0, 0, size, size);
+        return new THREE.CanvasTexture(cv);
+      }
+
+      // ══════════════════════════════════════════════════════
+      //  1.  TRUE HEXAGONAL PRISM BODY  (custom BufferGeometry)
+      // ══════════════════════════════════════════════════════
+      function buildHexPrism(outerR, length, sides) {
+        /*
+         * Creates a perfect hex prism:
+         * - Tube: 6 quad faces, each divided into 2 tris
+         * - Each face has its OWN 4 vertices so normals are FLAT per face
+         *   → visible sharp hex edges like a real pencil
+         * - Top and bottom caps are filled with fan triangulation
+         * - UV: each face maps full 0→1/6→2/6→… U range, 0→1 V
+         */
+        const positions = [];
+        const normals = [];
+        const uvs = [];
+        const indices = [];
+        let vi = 0; // vertex index counter
+
+        const angleStep = (Math.PI * 2) / sides;
+        const halfL = length / 2;
+
+        // ── Side faces ───────────────────────────────────────
+        for (let i = 0; i < sides; i++) {
+          const a0 = i * angleStep - Math.PI / 6; // start angle of this face edge
+          const a1 = (i + 1) * angleStep - Math.PI / 6; // end angle
+
+          // Corner vertices of this face (rounded to avoid float noise)
+          const x0 = Math.cos(a0) * outerR,
+            z0 = Math.sin(a0) * outerR;
+          const x1 = Math.cos(a1) * outerR,
+            z1 = Math.sin(a1) * outerR;
+
+          // Face outward normal = direction of face center
+          const am = (a0 + a1) / 2;
+          const nx = Math.cos(am),
+            nz = Math.sin(am);
+
+          // 4 vertices: bottom-left, bottom-right, top-right, top-left
+          // BL
+          positions.push(x0, -halfL, z0);
+          normals.push(nx, 0, nz);
+          uvs.push(i / sides, 0);
+          // BR
+          positions.push(x1, -halfL, z1);
+          normals.push(nx, 0, nz);
+          uvs.push((i + 1) / sides, 0);
+          // TR
+          positions.push(x1, halfL, z1);
+          normals.push(nx, 0, nz);
+          uvs.push((i + 1) / sides, 1);
+          // TL
+          positions.push(x0, halfL, z0);
+          normals.push(nx, 0, nz);
+          uvs.push(i / sides, 1);
+
+          const base = vi * 4;
+          // Two triangles per face
+          indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+          vi++;
+        }
+
+        // ── End caps ─────────────────────────────────────────
+        function addCap(y, normalY) {
+          const centerIdx = positions.length / 3;
+          positions.push(0, y, 0);
+          normals.push(0, normalY, 0);
+          uvs.push(0.5, 0.5);
+          for (let i = 0; i <= sides; i++) {
+            const a = i * angleStep - Math.PI / 6;
+            const x = Math.cos(a) * outerR,
+              z = Math.sin(a) * outerR;
+            const u = 0.5 + Math.cos(a) * 0.5,
+              v = 0.5 + Math.sin(a) * 0.5;
+            positions.push(x, y, z);
+            normals.push(0, normalY, 0);
+            uvs.push(u, v);
+          }
+          for (let i = 0; i < sides; i++) {
+            if (normalY > 0)
+              indices.push(centerIdx, centerIdx + i + 1, centerIdx + i + 2);
+            else indices.push(centerIdx, centerIdx + i + 2, centerIdx + i + 1);
+          }
+        }
+        addCap(-halfL, -1);
+        addCap(halfL, 1);
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute(
+          "position",
+          new THREE.Float32BufferAttribute(positions, 3),
+        );
+        geo.setAttribute(
+          "normal",
+          new THREE.Float32BufferAttribute(normals, 3),
+        );
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.computeBoundingSphere();
+        return geo;
+      }
+
+      // ══════════════════════════════════════════════════════
+      //  2.  SHARPENED CONE  (hex cone via BufferGeometry)
+      //      6 triangular faces tapering to a point
+      // ══════════════════════════════════════════════════════
+      function buildHexCone(baseR, length, sides) {
+        const positions = [];
+        const normals = [];
+        const uvs = [];
+        const indices = [];
+        const angleStep = (Math.PI * 2) / sides;
+        const tipY = -length; // cone tip points down
+
+        // Slope angle for normals
+        const slopeAngle = Math.atan2(baseR, length);
+        const ny = Math.sin(slopeAngle); // upward component of face normal
+
+        for (let i = 0; i < sides; i++) {
+          const a0 = i * angleStep - Math.PI / 6;
+          const a1 = (i + 1) * angleStep - Math.PI / 6;
+          const am = (a0 + a1) / 2;
+
+          const x0 = Math.cos(a0) * baseR,
+            z0 = Math.sin(a0) * baseR;
+          const x1 = Math.cos(a1) * baseR,
+            z1 = Math.sin(a1) * baseR;
+
+          // Face normal: blend of outward and upward
+          const nxf = Math.cos(am) * Math.cos(slopeAngle);
+          const nzf = Math.sin(am) * Math.cos(slopeAngle);
+
+          // Base left corner
+          positions.push(x0, 0, z0);
+          normals.push(nxf, ny, nzf);
+          uvs.push(i / sides, 0);
+          // Base right corner
+          positions.push(x1, 0, z1);
+          normals.push(nxf, ny, nzf);
+          uvs.push((i + 1) / sides, 0);
+          // Tip
+          positions.push(0, tipY, 0);
+          normals.push(nxf, ny, nzf);
+          uvs.push((i + 0.5) / sides, 1);
+
+          const b = i * 3;
+          indices.push(b, b + 2, b + 1);
+        }
+
+        // Base cap
+        const ci = positions.length / 3;
+        positions.push(0, 0, 0);
+        normals.push(0, 1, 0);
+        uvs.push(0.5, 0.5);
+        for (let i = 0; i <= sides; i++) {
+          const a = i * angleStep - Math.PI / 6;
+          positions.push(Math.cos(a) * baseR, 0, Math.sin(a) * baseR);
+          normals.push(0, 1, 0);
+          uvs.push(0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+        }
+        for (let i = 0; i < sides; i++)
+          indices.push(ci, ci + i + 2, ci + i + 1);
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute(
+          "position",
+          new THREE.Float32BufferAttribute(positions, 3),
+        );
+        geo.setAttribute(
+          "normal",
+          new THREE.Float32BufferAttribute(normals, 3),
+        );
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.computeBoundingSphere();
+        return geo;
+      }
+
+      // ══════════════════════════════════════════════════════
+      //  ASSEMBLE THE PENCIL
+      // ══════════════════════════════════════════════════════
+
+      const bodyTex = makeBodyTexture();
+      const bodyNrm = makeBodyNormal();
+
+      // ── 1. HEX BODY ───────────────────────────────────────
+      const bodyGeo = buildHexPrism(BR, BL, SEG);
+      const bodyMat = new THREE.MeshStandardMaterial({
+        map: bodyTex,
+        normalMap: bodyNrm,
+        normalScale: new THREE.Vector2(1.2, 1.2),
+        metalness: 0.04,
+        roughness: 0.28,
+        envMapIntensity: 0.6,
+      });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.castShadow = true;
+      body.receiveShadow = true;
+      pg.add(body);
+
+      // ── 2. BODY END CAP (eraser end) — hex ────────────────
+      {
+        const capGeo = buildHexPrism(BR, 0.003, SEG);
+        const capMat = new THREE.MeshStandardMaterial({
+          color: 0xd4a010,
+          metalness: 0.05,
+          roughness: 0.35,
+        });
+        const cap = new THREE.Mesh(capGeo, capMat);
+        cap.position.y = -BL / 2;
+        pg.add(cap);
+      }
+
+      // ── 3. WOOD CONE ──────────────────────────────────────
+      {
+        const woodTex = makeWoodTexture();
+        const coneGeo = buildHexCone(BR, CL, SEG);
+        const coneMat = new THREE.MeshStandardMaterial({
+          map: woodTex,
+          metalness: 0,
+          roughness: 0.78,
+        });
+        const cone = new THREE.Mesh(coneGeo, coneMat);
+        // Position: base flush with body bottom, tip pointing down
+        cone.position.y = -(BL / 2);
+        cone.castShadow = true;
+        pg.add(cone);
+      }
+
+      // ── 4. GRAPHITE TIP ───────────────────────────────────
+      {
+        // Slightly tapered cylinder for graphite
+        const tipGeo = new THREE.CylinderGeometry(
+          0.006,
+          0.028,
+          TL,
+          16,
+          1,
+          false,
+        );
+        const tipMat = new THREE.MeshStandardMaterial({
+          color: 0x1a1a22,
+          metalness: 0.55,
+          roughness: 0.22,
+          envMapIntensity: 1.2,
+        });
+        const tip = new THREE.Mesh(tipGeo, tipMat);
+        tip.position.y = -(BL / 2 + CL + TL / 2);
+        pg.add(tip);
+
+        // Graphite tip micro-sphere (glinting point)
+        const tpGeo = new THREE.SphereGeometry(0.012, 8, 8);
+        const tpMat = new THREE.MeshStandardMaterial({
+          color: 0x2a2a35,
+          metalness: 0.7,
+          roughness: 0.1,
+        });
+        const tp = new THREE.Mesh(tpGeo, tpMat);
+        tp.position.y = -(BL / 2 + CL + TL - 0.005);
+        pg.add(tp);
+
+        // Position the tip light
+        tipLight.position.y = -(BL / 2 + CL + TL + 0.05);
+      }
+
+      // ── 5. FERRULE (metallic silver band) ────────────────
+      {
+        const ferR = BR + 0.025;
+
+        // Main ferrule body — smooth round cylinder
+        const ferGeo = new THREE.CylinderGeometry(ferR, ferR, FH, 32, 1, false);
+        const ferMat = new THREE.MeshStandardMaterial({
+          color: 0xd8e4f0,
+          metalness: 0.96,
+          roughness: 0.04,
+          envMapIntensity: 2.5,
+        });
+        const ferrule = new THREE.Mesh(ferGeo, ferMat);
+        ferrule.position.y = BL / 2 + FH / 2;
+        ferrule.castShadow = true;
+        pg.add(ferrule);
+
+        // 4 decorative grooves on ferrule
+        const grooveMat = new THREE.MeshStandardMaterial({
+          color: 0x8090a0,
+          metalness: 0.98,
+          roughness: 0.06,
+          envMapIntensity: 1.5,
+        });
+        for (let i = 0; i < 4; i++) {
+          const gg = new THREE.TorusGeometry(ferR + 0.001, 0.004, 8, 32);
+          const gm = new THREE.Mesh(gg, grooveMat);
+          gm.position.y = BL / 2 + FH * 0.12 + i * (FH * 0.22);
+          gm.rotation.x = Math.PI / 2;
+          pg.add(gm);
+        }
+
+        // Ferrule edge rings — sharper gloss highlight
+        const edgeMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          metalness: 1,
+          roughness: 0.01,
+          envMapIntensity: 3,
+        });
+        [BL / 2 + 0.006, BL / 2 + FH - 0.006].forEach((yp) => {
+          const eg = new THREE.TorusGeometry(ferR, 0.007, 8, 32);
+          const em = new THREE.Mesh(eg, edgeMat);
+          em.position.y = yp;
+          em.rotation.x = Math.PI / 2;
+          pg.add(em);
+        });
+
+        // Ferrule top and bottom caps
+        const fCapMat = new THREE.MeshStandardMaterial({
+          color: 0xc8d4e0,
+          metalness: 0.95,
+          roughness: 0.06,
+        });
+        [BL / 2 + 0.003, BL / 2 + FH - 0.003].forEach((yp, idx) => {
+          const fc = new THREE.CircleGeometry(ferR, 32);
+          const fm = new THREE.Mesh(fc, fCapMat);
+          fm.rotation.x = idx === 0 ? Math.PI / 2 : -Math.PI / 2;
+          fm.position.y = yp;
+          pg.add(fm);
+        });
+      }
+
+      // ── 6. ERASER ─────────────────────────────────────────
+      {
+        const eraserTex = makeEraserTexture();
+        // Slightly smaller radius than ferrule interior
+        const eraR = BR - 0.004;
+        const eraGeo = new THREE.CylinderGeometry(eraR, eraR, EH, 32, 1, false);
+        const eraMat = new THREE.MeshStandardMaterial({
+          map: eraserTex,
+          metalness: 0,
+          roughness: 0.88,
+        });
+        const eraser = new THREE.Mesh(eraGeo, eraMat);
+        eraser.position.y = BL / 2 + FH + EH / 2;
+        eraser.castShadow = true;
+        pg.add(eraser);
+
+        // Eraser top face — slightly worn flat
+        const etGeo = new THREE.CircleGeometry(eraR, 32);
+        const etMat = new THREE.MeshStandardMaterial({
+          color: 0xc08090,
+          metalness: 0,
+          roughness: 0.92,
+        });
+        const eTop = new THREE.Mesh(etGeo, etMat);
+        eTop.rotation.x = -Math.PI / 2;
+        eTop.position.y = BL / 2 + FH + EH;
+        pg.add(eTop);
+      }
+
+      // ── 7. GLOW HALO (invisible until scroll) ─────────────
+      const haloGeo = new THREE.SphereGeometry(0.7, 16, 16);
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: 0x0044ff,
+        transparent: true,
+        opacity: 0,
+        side: THREE.BackSide,
+      });
+      const halo = new THREE.Mesh(haloGeo, haloMat);
+      pg.add(halo);
+
+      // Tip glow mesh (cyan dot at graphite point)
+      const tgGeo = new THREE.SphereGeometry(0.04, 12, 12);
+      const tgMat = new THREE.MeshBasicMaterial({
+        color: 0x00d4ff,
+        transparent: true,
+        opacity: 0,
+      });
+      const tipGlowMesh = new THREE.Mesh(tgGeo, tgMat);
+      tipGlowMesh.position.y = -(BL / 2 + CL + TL - 0.01);
+      pg.add(tipGlowMesh);
+
+      scene.add(pg);
+
+      // Initial elegant tilt
+      pg.rotation.z = 0.15;
+      pg.rotation.x = 0.04;
+
+      // ─── GSAP SCROLL SETUP ────────────────────────────────
+      gsap.registerPlugin(ScrollTrigger);
+
+      gsap.set(
+        [
+          ".hero-eyebrow",
+          ".hero-title",
+          ".hero-sub",
+          ".cta-btn",
+          ".scroll-hint",
+        ],
+        { opacity: 0, y: 40 },
+      );
+      gsap
+        .timeline({ delay: 0.5 })
+        .to(".hero-eyebrow", { opacity: 1, y: 0, duration: 1 })
+        .to(".hero-title", { opacity: 1, y: 0, duration: 1.2 }, "-=.6")
+        .to(".hero-sub", { opacity: 1, y: 0, duration: 1 }, "-=.7")
+        .to(".cta-btn", { opacity: 1, y: 0, duration: 0.8 }, "-=.6")
+        .to(".scroll-hint", { opacity: 1, y: 0, duration: 0.7 }, "-=.4");
+
+      function pushTrail(p) {}
+
+      // Spacer 1
+      ScrollTrigger.create({
+        trigger: "#spacer-1",
+        start: "top top",
+        end: "bottom top",
+        scrub: 1.5,
+        onUpdate: (self) => {
+          const p = self.progress;
+          pg.position.x = p * -3.8;
+          pg.position.y = p * -1.5;
+          pg.position.z = p * 0.6;
+          pg.rotation.y = p * Math.PI;
+          pg.rotation.z = 0.15 + p * 0.55;
+          pg.scale.setScalar(1 + p * 0.28);
+          haloMat.opacity = p * 0.22;
+          tgMat.opacity = p * 0.75;
+          tipLight.intensity = p * 2.5;
+          camera.fov = 40 - p * 6;
+          camera.updateProjectionMatrix();
+          fill.intensity = 1.8 + p * 1.2;
+          if (p > 0.05 && p < 0.95) pushTrail(p);
+        },
+      });
+
+      gsap.set([".section-eyebrow", ".section-title", ".section-body"], {
+        opacity: 0,
+        x: -60,
+      });
+      gsap.set(".glass-cards", { opacity: 0, y: 40 });
+      ScrollTrigger.create({
+        trigger: "#creativity",
+        start: "top 65%",
+        once: true,
+        onEnter: () => {
+          gsap.to(".section-eyebrow", { opacity: 1, x: 0, duration: 0.8 });
+          gsap.to(".section-title", {
+            opacity: 1,
+            x: 0,
+            duration: 1.1,
+            delay: 0.2,
+          });
+          gsap.to(".section-body", {
+            opacity: 1,
+            x: 0,
+            duration: 0.9,
+            delay: 0.4,
+          });
+          gsap.to(".sketch-path", {
+            strokeDashoffset: 0,
+            duration: 2,
+            delay: 0.7,
+            ease: "power2.inOut",
+          });
+          gsap.to(".glass-cards", {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            delay: 1.1,
+          });
+        },
+      });
+
+      // Spacer 2
+      ScrollTrigger.create({
+        trigger: "#spacer-2",
+        start: "top top",
+        end: "bottom top",
+        scrub: 1.5,
+        onUpdate: (self) => {
+          const p = self.progress;
+          pg.position.x = -3.8 + p * 7.6;
+          pg.position.y = -1.5 + p * 3;
+          pg.position.z = 0.6 - p * 1.2;
+          pg.rotation.y = Math.PI + p * Math.PI;
+          pg.rotation.z = 0.7 - p * 0.95;
+          pg.scale.setScalar(1.28 - p * 0.32);
+          camera.fov = 34 + p * 8;
+          camera.updateProjectionMatrix();
+          fill.color.setHex(p > 0.5 ? 0x7b5fff : 0x00d4ff);
+          back.intensity = 0.8 + p * 1.2;
+          tipLight.intensity = (1 - p) * 2.5;
+          if (p > 0.05 && p < 0.95) pushTrail(p);
+        },
+      });
+
+      gsap.set(
+        [".innovation-eyebrow", ".innovation-title", ".innovation-sub"],
+        { opacity: 0, y: 60 },
+      );
+      gsap.set(".stat-item", { opacity: 0, y: 40 });
+      ScrollTrigger.create({
+        trigger: "#innovation",
+        start: "top 65%",
+        once: true,
+        onEnter: () => {
+          gsap.to(".innovation-eyebrow", { opacity: 1, y: 0, duration: 0.8 });
+          gsap.to(".innovation-title", {
+            opacity: 1,
+            y: 0,
+            duration: 1.3,
+            delay: 0.2,
+          });
+          gsap.to(".innovation-sub", {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            delay: 0.5,
+          });
+          document.querySelectorAll(".stat-item").forEach((el, i) => {
+            gsap.to(el, {
+              opacity: 1,
+              y: 0,
+              duration: 0.8,
+              delay: 0.9 + i * 0.18,
+            });
+            const nEl = el.querySelector(".stat-number");
+            const tgt = +nEl.dataset.target;
+            let cur = 0;
+            setTimeout(
+              () => {
+                const iv = setInterval(() => {
+                  cur += Math.max(1, Math.ceil(tgt / 55));
+                  if (cur >= tgt) {
+                    cur = tgt;
+                    clearInterval(iv);
+                  }
+                  nEl.textContent = cur.toLocaleString();
+                }, 28);
+              },
+              900 + i * 180,
+            );
+          });
+        },
+      });
+
+      // Spacer 3
+      ScrollTrigger.create({
+        trigger: "#spacer-3",
+        start: "top top",
+        end: "bottom top",
+        scrub: 1.5,
+        onUpdate: (self) => {
+          const p = self.progress;
+          pg.position.x = 3.8 - p * 3.8;
+          pg.position.y = 1.5 - p * 1.5;
+          pg.position.z = -p * 0.3;
+          pg.rotation.z = -0.25 + p * 0.4;
+          pg.scale.setScalar(0.96 + p * 0.22);
+          camera.fov = 42 - p * 3;
+          camera.updateProjectionMatrix();
+          rim.intensity = 3 + p * 2;
+          key.intensity = 5.5 + p;
+          haloMat.opacity = p * 0.38;
+          tgMat.opacity = 0.5 + p * 0.5;
+          tipLight.intensity = p * 3;
+          if (p > 0.05 && p < 0.95) pushTrail(p);
+        },
+      });
+
+      gsap.set(
+        [".final-eyebrow", ".final-title", ".final-sub", ".final-cta-group"],
+        { opacity: 0, y: 70 },
+      );
+      gsap.set(".social-row", { opacity: 0 });
+      ScrollTrigger.create({
+        trigger: "#final",
+        start: "top 65%",
+        once: true,
+        onEnter: () => {
+          gsap.to(".final-eyebrow", { opacity: 1, y: 0, duration: 0.8 });
+          gsap.to(".final-title", {
+            opacity: 1,
+            y: 0,
+            duration: 1.6,
+            delay: 0.2,
+            ease: "power3.out",
+          });
+          gsap.to(".final-sub", { opacity: 1, y: 0, duration: 1, delay: 0.7 });
+          gsap.to(".final-cta-group", {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            delay: 1,
+          });
+          gsap.to(".social-row", { opacity: 1, duration: 0.8, delay: 1.3 });
+        },
+      });
+
+      // ─── RENDER LOOP ──────────────────────────────────────
+      let idleT = 0;
+      (function loop() {
+        requestAnimationFrame(loop);
+        idleT += 0.007;
+        const sf = scrollY / (document.body.scrollHeight - innerHeight + 1);
+        if (sf < 0.018) {
+          pg.position.y = Math.sin(idleT) * 0.12;
+          pg.rotation.y += 0.004;
+        }
+        const lx = (mx / innerWidth - 0.5) * 8,
+          ly = -(my / innerHeight - 0.5) * 8;
+        mLight.position.x += (lx - mLight.position.x) * 0.04;
+        mLight.position.y += (ly - mLight.position.y) * 0.04;
+        if (sf < 0.015) {
+          const rx = (my / innerHeight - 0.5) * 0.28;
+          pg.rotation.x += (rx - pg.rotation.x) * 0.025;
+        }
+        // Sync tip light to pencil tip world position
+        const tipWP = new THREE.Vector3(0, -(BL / 2 + CL + TL), 0);
+        tipWP.applyMatrix4(pg.matrixWorld);
+        tipLight.position.copy(tipWP);
+        drawTrail();
+        renderer.render(scene, camera);
+      })();
+
+      // ─── RESIZE ───────────────────────────────────────────
+      addEventListener("resize", () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+        pC.width = innerWidth;
+        pC.height = innerHeight;
+      });
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          const t = document.querySelector(a.getAttribute("href"));
+          if (t) t.scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    </script>
+  </body>
+</html>
