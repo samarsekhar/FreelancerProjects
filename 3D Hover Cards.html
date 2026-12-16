@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Hover Cards</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        background: radial-gradient(#333, #111);
+        overflow: hidden;
+      }
+
+      .cards {
+        bottom: 0;
+        display: flex;
+        height: 150px;
+        padding: 0 50px;
+        justify-content: center;
+        position: fixed;
+        left: 0;
+        right: 0;
+      }
+
+      .card {
+        height: 150px;
+        margin: 0 -25px;
+        position: relative;
+        width: 100px;
+      }
+
+      .card::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: -60px;
+        right: -60px;
+        top: 0;
+        z-index: 10;
+      }
+
+      .card-face {
+        bottom: 0;
+        left: 0;
+        pointer-events: none;
+        position: absolute;
+        right: 0;
+        top: 0;
+        transition: 800ms cubic-bezier(0.19, 1, 0.22, 1);
+      }
+
+      .card-face::after {
+        animation: none;
+        background: #fff;
+        bottom: 0;
+        content: "";
+        left: 0;
+        opacity: 0;
+        position: absolute;
+        right: 0;
+        top: 0;
+      }
+
+      .card-label {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 24px;
+        font-weight: bold;
+        letter-spacing: -0.025em;
+        padding: 15px 0 0 15px;
+      }
+
+      /* Card 1 */
+      .card:nth-child(1) .card-face {
+        --hue: 0;
+        background: linear-gradient(135deg, #ffb3b3, #e60000);
+        transform: translateY(50px) rotate(-25deg);
+      }
+
+      /* Card 2 */
+      .card:nth-child(2) .card-face {
+        --hue: -36;
+        background: linear-gradient(135deg, #ffccaa, #e65c00);
+        transform: translateY(40px) rotate(-19.44deg);
+      }
+
+      /* Card 3 */
+      .card:nth-child(3) .card-face {
+        background: linear-gradient(135deg, #ffffaa, #cccc00);
+        transform: translateY(30px) rotate(-13.89deg);
+      }
+
+      /* Card 4 */
+      .card:nth-child(4) .card-face {
+        background: linear-gradient(135deg, #ccffaa, #66cc00);
+        transform: translateY(20px) rotate(-8.33deg);
+      }
+
+      /* Card 5 */
+      .card:nth-child(5) .card-face {
+        background: linear-gradient(135deg, #aaffcc, #00cc66);
+        transform: translateY(10px) rotate(-2.78deg);
+      }
+
+      /* Card 6 */
+      .card:nth-child(6) .card-face {
+        background: linear-gradient(135deg, #aaffff, #00cccc);
+        transform: translateY(10px) rotate(2.78deg);
+      }
+
+      /* Card 7 */
+      .card:nth-child(7) .card-face {
+        background: linear-gradient(135deg, #aaccff, #0066cc);
+        transform: translateY(20px) rotate(8.33deg);
+      }
+
+      /* Card 8 */
+      .card:nth-child(8) .card-face {
+        background: linear-gradient(135deg, #cc99ff, #6600cc);
+        transform: translateY(30px) rotate(13.89deg);
+      }
+
+      /* Card 9 */
+      .card:nth-child(9) .card-face {
+        background: linear-gradient(135deg, #ff99ff, #cc00cc);
+        transform: translateY(40px) rotate(19.44deg);
+      }
+
+      /* Card 10 */
+      .card:nth-child(10) .card-face {
+        background: linear-gradient(135deg, #ff99cc, #cc0066);
+        transform: translateY(50px) rotate(25deg);
+      }
+
+      /* Common card styles */
+      .card-face {
+        box-shadow:
+          -5px 5px 5px rgba(0, 0, 0, 0.15),
+          inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+      }
+
+      .card-label {
+        color: #fff;
+        text-shadow: -1px 1px 2px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Hover animation */
+      .card:hover {
+        z-index: 20;
+      }
+
+      .card:hover .card-face {
+        box-shadow:
+          0 10px 20px rgba(0, 0, 0, 0.4),
+          inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+
+        transform: translateY(-100px) rotate(0deg) scale(2);
+        transition-duration: 0ms;
+        z-index: 5;
+      }
+
+      .card:hover .card-face::after {
+        animation: fade 250ms ease-out forwards;
+      }
+
+      .card:hover::after {
+        top: -175px;
+      }
+
+      @keyframes fade {
+        0% {
+          opacity: 0.9;
+          transform: scale(1);
+        }
+
+        100% {
+          opacity: 0;
+          transform: scale(1.15);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 600px) {
+        .cards {
+          padding: 0 15px;
+        }
+
+        .card {
+          width: 70px;
+          margin: 0 -18px;
+        }
+
+        .card-label {
+          font-size: 20px;
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="cards">
+      <div class="card">
+        <div class="card-face"><div class="card-label">1</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-face"><div class="card-label">2</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-face"><div class="card-label">3</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-face"><div class="card-label">4</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-face"><div class="card-label">5</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-face"><div class="card-label">6</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-face"><div class="card-label">7</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-face"><div class="card-label">8</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-face"><div class="card-label">9</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-face"><div class="card-label">10</div></div>
+      </div>
+    </div>
+  </body>
+</html>
