@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scroll Rotating Carousel</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap");
+
+      :root {
+        --radius: 10vw;
+        --invis-radius: 50vw;
+        --invis-offset: -50vw;
+        --snap-height: 40vh;
+        --snap-count: 8;
+
+        --c-bg: #f4f3f0;
+        --c-accent: #ff5e2b;
+        --c-text: #222;
+
+        --item-opacity-default: 0.2;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: var(--c-bg);
+        overflow: hidden;
+      }
+
+      .scroller {
+        width: 100%;
+        height: 100vh;
+        overflow-y: scroll;
+        position: relative;
+        z-index: 1;
+
+        scroll-snap-type: y mandatory;
+        scroll-timeline-name: --scrollTimeline;
+        scroll-timeline-axis: y;
+
+        scrollbar-width: none;
+      }
+
+      .scroller::-webkit-scrollbar {
+        display: none;
+      }
+
+      .buffer {
+        height: 100vh;
+        scroll-snap-align: start;
+      }
+
+      .snap {
+        height: var(--snap-height);
+        scroll-snap-align: end;
+      }
+
+      /* Spinner wrapper */
+
+      .spinner-wrap {
+        position: absolute;
+        top: 0;
+        left: 0;
+
+        width: 100vw;
+        height: 100vh;
+
+        overflow: hidden;
+
+        animation: vertical 1ms linear both;
+        animation-timeline: --scrollTimeline;
+      }
+
+      /* Rotating circle */
+
+      .spinner {
+        position: absolute;
+
+        top: -9999px;
+        bottom: -9999px;
+
+        left: var(--invis-offset);
+
+        width: calc(var(--radius) * 2);
+        height: calc(var(--radius) * 2);
+
+        margin: auto;
+
+        transform-origin: center;
+
+        animation: scrolly 1ms linear both;
+        animation-timeline: --scrollTimeline;
+      }
+
+      /* Text wrapper */
+
+      .item-wrap {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        margin: auto;
+      }
+
+      /* Carousel text */
+
+      .item {
+        position: absolute;
+
+        left: 0;
+        top: 0;
+        bottom: 0;
+
+        margin: auto;
+
+        height: 80px;
+
+        display: flex;
+        align-items: center;
+
+        font-family: "Libre Caslon Display", serif;
+
+        font-size: min(7vw, 96px);
+
+        white-space: nowrap;
+        letter-spacing: -0.02em;
+
+        transform-origin: 0 50%;
+
+        opacity: var(--item-opacity-default);
+
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --scrollTimeline;
+      }
+
+      /* Generate circular item positions */
+
+      .item:nth-child(1) {
+        transform: rotate(-48deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(2) {
+        transform: rotate(-36deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(3) {
+        transform: rotate(-24deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(4) {
+        transform: rotate(-12deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(5) {
+        transform: rotate(0deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(6) {
+        transform: rotate(12deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(7) {
+        transform: rotate(24deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(8) {
+        transform: rotate(36deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(9) {
+        transform: rotate(48deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(10) {
+        transform: rotate(60deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(11) {
+        transform: rotate(72deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(12) {
+        transform: rotate(84deg) translateX(var(--invis-radius));
+      }
+
+      .item:nth-child(13) {
+        transform: rotate(96deg) translateX(var(--invis-radius));
+      }
+
+      /* Individual animations */
+
+      .item:nth-child(5) {
+        animation-name: item-5;
+      }
+
+      .item:nth-child(6) {
+        animation-name: item-6;
+      }
+
+      .item:nth-child(7) {
+        animation-name: item-7;
+      }
+
+      .item:nth-child(8) {
+        animation-name: item-8;
+      }
+
+      .item:nth-child(9) {
+        animation-name: item-9;
+      }
+
+      .item:nth-child(10) {
+        animation-name: item-10;
+      }
+
+      .item:nth-child(11) {
+        animation-name: item-11;
+      }
+
+      .item:nth-child(12) {
+        animation-name: item-12;
+      }
+
+      .item:nth-child(13) {
+        animation-name: item-13;
+      }
+
+      /* Opacity keyframes */
+
+      @keyframes item-5 {
+        0% {
+          opacity: 1;
+        }
+
+        12.5% {
+          opacity: var(--item-opacity-default);
+        }
+      }
+
+      @keyframes item-6 {
+        0%,
+        12.5% {
+          opacity: var(--item-opacity-default);
+        }
+
+        25% {
+          opacity: 1;
+        }
+
+        37.5% {
+          opacity: var(--item-opacity-default);
+        }
+      }
+
+      @keyframes item-7 {
+        0%,
+        25% {
+          opacity: var(--item-opacity-default);
+        }
+
+        37.5% {
+          opacity: 1;
+        }
+
+        50% {
+          opacity: var(--item-opacity-default);
+        }
+      }
+
+      @keyframes item-8 {
+        0%,
+        37.5% {
+          opacity: var(--item-opacity-default);
+        }
+
+        50% {
+          opacity: 1;
+        }
+
+        62.5% {
+          opacity: var(--item-opacity-default);
+        }
+      }
+
+      @keyframes item-9 {
+        0%,
+        50% {
+          opacity: var(--item-opacity-default);
+        }
+
+        62.5% {
+          opacity: 1;
+        }
+
+        75% {
+          opacity: var(--item-opacity-default);
+        }
+      }
+
+      @keyframes item-10 {
+        0%,
+        62.5% {
+          opacity: var(--item-opacity-default);
+        }
+
+        75% {
+          opacity: 1;
+        }
+
+        87.5% {
+          opacity: var(--item-opacity-default);
+        }
+      }
+
+      @keyframes item-11 {
+        0%,
+        75% {
+          opacity: var(--item-opacity-default);
+        }
+
+        87.5% {
+          opacity: 1;
+        }
+
+        100% {
+          opacity: var(--item-opacity-default);
+        }
+      }
+
+      @keyframes item-12 {
+        0%,
+        87.5% {
+          opacity: var(--item-opacity-default);
+        }
+
+        100% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes item-13 {
+        0% {
+          opacity: var(--item-opacity-default);
+        }
+
+        100% {
+          opacity: var(--item-opacity-default);
+        }
+      }
+
+      /* Spinner rotation */
+
+      @keyframes scrolly {
+        0% {
+          transform: translateY(0);
+        }
+
+        100% {
+          transform: rotate(-96deg);
+        }
+      }
+
+      /* Vertical movement */
+
+      @keyframes vertical {
+        0% {
+          transform: translateY(0);
+        }
+
+        100% {
+          transform: translateY(calc(var(--snap-height) * var(--snap-count)));
+        }
+      }
+
+      /* Orange indicator */
+
+      .dot {
+        position: absolute;
+
+        top: 0;
+        bottom: 0;
+
+        left: calc(50vw - var(--invis-radius) + 3.5vw);
+
+        margin: auto;
+
+        width: 3vw;
+        height: 3vw;
+
+        border-radius: 50%;
+
+        background: var(--c-accent);
+
+        animation: dotAnimation 1ms linear both;
+        animation-timeline: --scrollTimeline;
+      }
+
+      @keyframes dotAnimation {
+        0%,
+        6.25% {
+          opacity: 1;
+          transform: scale(1);
+        }
+
+        6.25%,
+        12.5% {
+          opacity: 0;
+          transform: scale(0.2);
+        }
+
+        12.5%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Information panel */
+
+      .explainer {
+        position: absolute;
+
+        right: 16px;
+        top: 16px;
+
+        width: 300px;
+
+        padding: 24px;
+        padding-right: 40px;
+
+        background: white;
+
+        z-index: 5;
+
+        font-family: monospace;
+      }
+
+      .info-toggle {
+        position: absolute;
+
+        top: 8px;
+        right: 8px;
+
+        width: 30px;
+        height: 30px;
+
+        border: none;
+        border-radius: 50%;
+
+        background: rgba(0, 0, 0, 0.05);
+
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      .info-content p {
+        font-size: 12px;
+        line-height: 18px;
+        margin-bottom: 12px;
+      }
+
+      .info-content a {
+        color: inherit;
+      }
+
+      .explainer.closed {
+        background: transparent;
+      }
+
+      .explainer.closed .info-content {
+        display: none;
+      }
+
+      /* Responsive */
+
+      @media (max-width: 768px) {
+        :root {
+          --radius: 12vw;
+          --invis-radius: 50vw;
+          --snap-height: 35vh;
+        }
+
+        .item {
+          font-size: 7vw;
+        }
+
+        .dot {
+          width: 12px;
+          height: 12px;
+        }
+
+        .explainer {
+          width: 240px;
+          right: 10px;
+          top: 10px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .item {
+          font-size: 8vw;
+        }
+
+        .explainer {
+          width: 200px;
+          padding: 18px;
+          padding-right: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scroller">
+      <div class="buffer"></div>
+
+      <!-- Scroll Snap Sections -->
+      <div class="snap"></div>
+      <div class="snap"></div>
+      <div class="snap"></div>
+      <div class="snap"></div>
+      <div class="snap"></div>
+      <div class="snap"></div>
+      <div class="snap"></div>
+      <div class="snap"></div>
+
+      <!-- Carousel -->
+      <div class="spinner-wrap">
+        <div class="spinner">
+          <div class="item-wrap">
+            <div class="item">Make a song to be happy.</div>
+            <div class="item">Make a song for a workout.</div>
+            <div class="item">Make a song for a farewell.</div>
+            <div class="item">Make a song for my friend Earl.</div>
+            <div class="item">Make a song about the moon.</div>
+            <div class="item">Make a song about mum's cooking.</div>
+            <div class="item">Make a song for lunch.</div>
+            <div class="item">Make a song for a road trip.</div>
+            <div class="item">Make a song for a workout.</div>
+            <div class="item">Make a song for a breakup.</div>
+            <div class="item">Make a happy song.</div>
+            <div class="item">Make a song about mitochondria.</div>
+            <div class="item">Make a song about how you feel.</div>
+          </div>
+        </div>
+
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <!-- Information Panel -->
+    <!-- <div class="explainer" id="explainer">
+      <button class="info-toggle" id="infoToggle">i</button>
+
+      <div class="info-content">
+        <p>
+          Demo of CSS scroll-driven animation working with
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline/scroll"
+          >
+            scroll()
+          </a>
+          and scroll snapping.
+        </p>
+
+        <p>
+          Uses CSS scroll timelines where supported. JavaScript provides a
+          fallback for other browsers.
+        </p>
+
+        <p>
+          <a href="https://x.com/paul_uiux">paul_uiux@</a>
+        </p>
+      </div>
+    </div> -->
+
+    <script>
+      const scroller = document.querySelector(".scroller");
+      const spinner = document.querySelector(".spinner");
+      const spinnerWrap = document.querySelector(".spinner-wrap");
+      const items = document.querySelectorAll(".item");
+      const dot = document.querySelector(".dot");
+
+      const infoToggle = document.querySelector("#infoToggle");
+      const explainer = document.querySelector("#explainer");
+
+      // Information toggle
+      infoToggle.addEventListener("click", () => {
+        explainer.classList.toggle("closed");
+
+        infoToggle.textContent = explainer.classList.contains("closed")
+          ? "i"
+          : "×";
+      });
+
+      // Check CSS scroll timeline support
+      const supportsScrollTimeline = CSS.supports(
+        "animation-timeline: scroll()",
+      );
+
+      // JavaScript fallback
+      if (!supportsScrollTimeline) {
+        function updateAnimation() {
+          const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+
+          const progress = maxScroll > 0 ? scroller.scrollTop / maxScroll : 0;
+
+          // Rotate spinner
+          spinner.style.transform = `rotate(${-96 * progress}deg)`;
+
+          // Move vertical wrapper
+          spinnerWrap.style.transform = `translateY(${((40 * window.innerHeight) / 100) * 8 * progress}px)`;
+
+          // Active item
+          const activeIndex = Math.min(7, Math.floor(progress * 8));
+
+          items.forEach((item, index) => {
+            const targetIndex = activeIndex + 4;
+
+            item.style.opacity = index === targetIndex ? "1" : "0.2";
+          });
+
+          // Dot animation
+          dot.style.opacity = activeIndex % 2 === 0 ? "1" : "0.2";
+        }
+
+        scroller.addEventListener("scroll", updateAnimation);
+
+        window.addEventListener("resize", updateAnimation);
+
+        updateAnimation();
+      }
+    </script>
+  </body>
+</html>
